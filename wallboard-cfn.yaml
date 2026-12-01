@@ -156,7 +156,7 @@ Resources:
       Action: lambda:invokeFunction
       FunctionName: !Ref LambdaRender
       Principal: apigateway.amazonaws.com
-      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${APIGateway}/*"
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${APIGateway}/*"
 
   LambdaRender:
     Type: AWS::Lambda::Function
@@ -191,7 +191,7 @@ Resources:
         S3Bucket: !Ref DeploymentBucket
         S3Key: process-agent-event.zip
       Description: "Connect wallboard agent event processing"
-      Handler: lanbda_function.lambda_handler
+      Handler: lambda_function.lambda_handler
       Role: !GetAtt LambdaAgentRole.Arn
       Runtime: python3.13
       Timeout: 20
@@ -251,7 +251,7 @@ Resources:
       MethodSettings:
         - ResourcePath: "/"
           HttpMethod: GET
-          DataTraceEnabled: True
+          DataTraceEnabled: False
 
   APIGatewayDeployment:
     Type: AWS::ApiGateway::Deployment
@@ -279,7 +279,7 @@ Resources:
       Integration:
         Type: AWS_PROXY
         IntegrationHttpMethod: POST
-        Uri: !Join ["", ["arn:aws:apigateway:", !Ref "AWS::Region", ":lambda:path/2015-03-31/functions/", !GetAtt LambdaRender.Arn, "/invocations"]]
+        Uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaRender.Arn}/invocations"
         IntegrationResponses:
           - StatusCode: 200
             ResponseTemplates:
